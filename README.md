@@ -17,7 +17,13 @@ Recarga y aparecerá "Administrar".
 - Cada carpeta es una página con su propia dirección: `productos/`, `servicios/`, `reparaciones/`, `paginas-web/`, `producto/` (detalle), `carrito/`, `cuenta/` y `admin/`.
 - `escena.js` es el portátil 3D del inicio (usa three.js 0.188 desde jsDelivr). La lista `TOMAS` define cámara, apertura y color de cada capítulo. Si el navegador no tiene WebGL o la persona pidió menos movimiento, se muestra la versión ilustrada.
 - `estilos.css` tiene el diseño y `app.js` el catálogo, el carrito, la cuenta y la administración.
-- El menú y el pie se repiten en cada `index.html` y en `404.html`: si cambias uno, cámbialo en todos.
+- `demos.js` mueve las herramientas de las páginas internas: el diagnóstico de `reparaciones/`, la vista previa de `paginas-web/` y los ejemplos de `servicios/`.
+- `herramientas/` genera todos los `index.html`, `404.html`, `robots.txt`, `sitemap.xml` y `vercel.json`. No edites esos archivos a mano: cambia `herramientas/paginas.py` o `herramientas/secciones.py` y ejecuta
+
+      python3 herramientas/paginas.py .
+
+- Si compras un dominio, cambia `DOMINIO` en `herramientas/paginas.py` y vuelve a generar.
+- `vercel.json` define las cabeceras de seguridad. Si cambias el proyecto de Supabase en `config.js`, vuelve a generar; si no, el navegador bloqueará la conexión.
 
 ## 3. Probar en tu computador
     python -m http.server 5500

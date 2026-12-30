@@ -1,4 +1,4 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm';
 import { CONFIG } from './config.js';
 
 const db = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
@@ -61,10 +61,11 @@ function tarjeta(i) {
     <span class="precio">${cop(i.precio)}</span>${disponible(i)}<div class="acciones">${comprar(i)}</div></article>`;
 }
 
-const VACIO = {
-  producto: ['Estamos preparando el catálogo', 'Dinos qué producto buscas y te contamos si lo tenemos.', 'Hola, estoy buscando este producto: '],
-  servicio: ['Aún no hay servicios con precio fijo', 'Cuéntanos qué necesitas y te damos un precio.', 'Hola, necesito un servicio para: ']
-};
+// Sin productos publicados, la página recibe pedidos por encargo. Las demás listas vacías no se muestran.
+const ENCARGO = `<div class="dos encargo"><div><h2>Dinos qué buscas</h2><p>Estamos preparando el catálogo. Mientras tanto, escríbenos qué producto necesitas y te decimos si lo tenemos y cuánto cuesta.</p></div>
+  <form data-form="encargo"><label class="campo">Producto<input name="producto" required maxlength="160" placeholder="Nombre, marca o modelo"></label>
+  <label class="campo">Cantidad<input name="cantidad" type="number" min="1" max="999" value="1" required></label>
+  <div class="acciones"><button class="principal">Preguntar por WhatsApp</button></div></form></div>`;
 
 /* ---------- Páginas ---------- */
 const paginas = {
@@ -80,9 +81,7 @@ const paginas = {
     const caja = $('[data-lista]'), tipo = caja.dataset.lista;
     const items = ok(await db.from('items').select().eq('tipo', tipo).eq('activo', true).order('nombre'));
     if (!items.length) {
-      const v = VACIO[tipo];
-      caja.innerHTML = v ? `<div class="vacio"><h2>${v[0]}</h2><p>${v[1]}</p><a class="boton principal" href="${wa(v[2])}">Escribir por WhatsApp</a></div>` : '';
-      if (!v) caja.parentElement.hidden = true;
+      if (tipo === 'producto') caja.innerHTML = ENCARGO; else caja.parentElement.hidden = true;
       return;
     }
     caja.innerHTML = (items.length > 4 ? `<div class="filtros"><label>Buscar<input type="search" data-buscar autocomplete="off"></label>
@@ -113,6 +112,9 @@ const paginas = {
     $('meta[name=description]').content = resumen;
     $('meta[property="og:title"]').content = document.title;
     $('meta[property="og:description"]').content = resumen;
+    if (i.imagen_url) $('meta[property="og:image"]').content = i.imagen_url;
+    const canonica = Object.assign(document.createElement('link'), { rel: 'canonical', href: `${location.origin}/producto/?id=${i.id}` });
+    document.head.append(canonica);
     const ld = document.createElement('script');
     ld.type = 'application/ld+json';
     ld.textContent = JSON.stringify({
@@ -156,7 +158,8 @@ const paginas = {
       <form data-form="login"><label class="campo">Correo<input name="email" type="email" autocomplete="email" required></label>
       <label class="campo">Contraseña<small>Mínimo 8 caracteres</small><input name="password" type="password" autocomplete="current-password" required minlength="8"></label>
       <div class="acciones"><button class="principal" value="in">Ingresar</button><button value="up">Crear cuenta</button></div>
-      <div><button class="texto" type="button" data-olvido>Olvidé mi contraseña</button></div></form>`;
+      <div><button class="texto" type="button" data-olvido>Olvidé mi contraseña</button></div></form>
+      <section class="bloque"><h2>Para qué sirve la cuenta</h2><ul class="lista"><li>Pagar en línea.</li><li>Ver el estado de tus pedidos.</li><li>Consultar el precio de tus cotizaciones y aceptarlas.</li></ul><p class="nota" style="margin-top:1rem">Para pedir por WhatsApp no necesitas cuenta.</p></section>`;
     if (params.has('clave')) return `<form data-form="clave"><label class="campo">Nueva contraseña<small>Mínimo 8 caracteres</small><input name="password" type="password" autocomplete="new-password" required minlength="8"></label><div class="acciones"><button class="principal">Guardar contraseña</button></div></form>`;
     const o = ok(await db.from('orders').select('*, order_items(cantidad, items(nombre))').eq('user_id', user.id).order('creado', { ascending: false }));
     const q = ok(await db.from('quotes').select().eq('user_id', user.id).order('creado', { ascending: false }));
@@ -289,6 +292,7 @@ document.addEventListener('click', async e => {
 });
 
 const formularios = {
+  async encargo(v) { location.href = wa(`Hola, estoy buscando este producto: ${v.producto}.\nCantidad: ${v.cantidad}`); },
   async login(v, f, boton) {
     const nuevo = boton === 'up';
     const data = ok(await (nuevo ? db.auth.signUp({ ...v, options: { emailRedirectTo: `${location.origin}/cuenta/` } }) : db.auth.signInWithPassword(v)));
