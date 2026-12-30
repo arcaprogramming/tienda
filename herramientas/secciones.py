@@ -1,16 +1,16 @@
 """Secciones interactivas de las páginas internas. demos.js les da el movimiento."""
-from dibujos import caja, L, P, R, pol, grieta, NE, BL, AZ, TW, TD, TON
 
 # ---------- Reparaciones: equipo abierto por partes ----------
-def pieza(nombre, dibujo): return f'<g class="pieza" data-pieza="{nombre}">{dibujo}</g>'
+# Contorno de cada pieza en porcentaje de img/despiece.webp (salen del estudio de fotos: window.estudio.siluetas).
+SILUETAS = {
+    'pantalla': ['12.7 8.4 13.0 7.3 13.8 6.7 14.6 6.4 58.8 2.7 60.0 2.7 60.9 3.1 61.4 3.8 63.6 25.7 63.5 26.6 63.0 27.3 62.0 27.7 59.3 28.1 22.5 33.0 19.5 33.3 18.6 33.4 17.6 33.2 16.8 32.6 16.4 31.7'],
+    'bateria': ['32.4 70.7 45.7 67.8 58.8 65.1 70.7 62.8 77.6 66.1 38.9 74.8'],
+    'placa': ['22.9 55.6 63.8 48.4 72.9 51.5 75.3 52.6 76.9 53.3 75.1 54.2 31.3 62.4 29.0 61.2 27.6 60.4 24.0 57.7'],
+    'carcasa': ['17.6 40.7 18.4 40.2 19.3 40.0 60.6 34.0 61.4 33.9 62.5 33.9 63.5 34.1 81.8 40.6 82.6 41.1 82.0 41.9 37.4 49.4 36.4 49.5 35.5 49.6 34.7 49.5 33.7 49.3 18.1 41.4', '20.2 80.3 21.0 79.6 59.7 71.0 60.8 70.9 61.8 70.9 62.7 71.2 79.3 80.2 79.9 80.8 79.9 82.0 76.8 86.6 58.1 91.8 38.7 95.2 35.7 94.2 20.3 82.0']}
 def despiece():
-    guia = lambda z, h: ''.join(L(f'M{P(a,b,z)[0]:.1f} {P(a,b,z)[1]:.1f}v{h}', '#5b6a82', 2, 'stroke-dasharray="3 7"') for a, b in [(0, TD), (TW, TD), (TW, 0)])
-    carcasa = caja(0, 0, 0, TW, TD, 14, 'g', R(10, 10, 160, 320, '#aab6c8', 8) + ''.join(f'<circle cx="{a}" cy="{b}" r="5" fill="{NE}"/>' for a, b in [(22, 22), (158, 22), (22, 318), (158, 318)]) + R(56, 306, 68, 10, NE, 5))
-    bateria = caja(24, 160, 118, 132, 150, 16, 'a', R(14, 14, 104, 36, BL, 3) + R(22, 24, 50, 7, NE) + R(22, 36, 34, 5, NE) + f'<path d="M72 66 46 104h18l-8 34 34-44H70z" fill="{BL}"/>')
-    placa = caja(24, 16, 118, 132, 122, 7, 'm', L('M10 20H50L70 40H122M10 34H46L64 54H122M20 112V80L40 60M34 112V86L54 66', '#5fa3ff', 2.5)) + caja(66, 44, 125, 46, 46, 9, 'n') + caja(120, 38, 125, 24, 24, 14, 'b') + caja(38, 96, 125, 40, 26, 8, 'g')
-    pantalla = caja(0, 0, 250, TW, TD, 10, 'b', grieta)
-    # El orden es de atrás hacia adelante para que las piezas se tapen bien.
-    return f'<svg class="despiece" viewBox="-310 -275 480 560" aria-hidden="true">{guia(14,-236)}{pieza("carcasa",carcasa)}{pieza("placa",placa)}{pieza("bateria",bateria)}{pieza("pantalla",pantalla)}</svg>'
+    recorte = lambda p: ','.join('% '.join(q) + '%' for q in zip(*[iter(p.split())] * 2))
+    piezas = ''.join(f'<i class="pieza" data-pieza="{n}" style="clip-path:polygon({recorte(p)})"></i>' for n, ps in SILUETAS.items() for p in ps)
+    return f'<div class="despiece" aria-hidden="true"><img src="/img/despiece.webp" alt="" width="900" height="1300" loading="lazy">{piezas}</div>'
 
 PARTES = [
     ('pantalla', 'Pantalla', 'la pantalla', ['Está rota o rayada', 'No da imagen', 'No responde al tacto', 'Tiene manchas o líneas']),
@@ -24,7 +24,7 @@ def falla():
     return f'''
 <section class="oscuro"><form class="ancho seccion falla" data-falla>
 {despiece()}
-<div><h2>¿Qué parte falla?</h2><p>Marca lo que notas y lo pasamos a tu solicitud. También puedes tocar el dibujo.</p>
+<div><h2>¿Qué parte falla?</h2><p>Marca lo que notas y lo pasamos a tu solicitud. También puedes tocar la foto.</p>
 <fieldset><legend class="oculto">Parte que falla</legend>{op}
 <div class="opcion"><label><input type="radio" name="parte" value="nose">No estoy seguro</label></div></fieldset>
 <button class="principal">Pasar a mi solicitud</button></div>

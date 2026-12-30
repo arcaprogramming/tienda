@@ -141,7 +141,7 @@ const paginas = {
     if (ajustes) guardarCarrito();
     const aviso = ajustes ? '<p class="alerta">Cambiamos tu carrito porque algunos artículos ya no están disponibles o quedan menos unidades.</p>' : '';
     const dentro = items.filter(i => cart[i.id]);
-    if (!dentro.length) return `${aviso}<div class="vacio"><h2>Tu carrito está vacío</h2><p>Agrega un producto o servicio para empezar.</p><a class="boton principal" href="/productos/">Ver productos</a></div>`;
+    if (!dentro.length) return `${aviso}<div class="vacio paquetes"><div><h2>Tu carrito está vacío</h2><p>Agrega un producto o servicio para empezar.</p><a class="boton negro" href="/productos/">Ver productos</a></div><img src="/img/productos-celular.webp" alt="" width="1120" height="800"></div>`;
     const total = dentro.reduce((s, i) => s + i.precio * cart[i.id], 0);
     const pedido = `Hola, quiero hacer este pedido:\n${dentro.map(i => `${cart[i.id]} x ${i.nombre}: ${cop(i.precio * cart[i.id])}`).join('\n')}\nTotal: ${cop(total)}`;
     return `${aviso}<div class="filas">${dentro.map(i => `<div class="fila"><span><a href="/producto/?id=${i.id}">${esc(i.nombre)}</a><small>${cop(i.precio)} cada uno</small></span>
@@ -155,11 +155,11 @@ const paginas = {
   async cuenta() {
     await sesionLista;
     if (!user) return `${params.has('pagar') ? '<p class="alerta">Ingresa o crea tu cuenta para pagar. Tu carrito sigue guardado.</p>' : ''}
-      <form data-form="login"><label class="campo">Correo<input name="email" type="email" autocomplete="email" required></label>
+      <div class="ingreso"><form data-form="login"><label class="campo">Correo<input name="email" type="email" autocomplete="email" required></label>
       <label class="campo">Contraseña<small>Mínimo 8 caracteres</small><input name="password" type="password" autocomplete="current-password" required minlength="8"></label>
       <div class="acciones"><button class="principal" value="in">Ingresar</button><button value="up">Crear cuenta</button></div>
       <div><button class="texto" type="button" data-olvido>Olvidé mi contraseña</button></div></form>
-      <section class="bloque"><h2>Para qué sirve la cuenta</h2><ul class="lista"><li>Pagar en línea.</li><li>Ver el estado de tus pedidos.</li><li>Consultar el precio de tus cotizaciones y aceptarlas.</li></ul><p class="nota" style="margin-top:1rem">Para pedir por WhatsApp no necesitas cuenta.</p></section>`;
+      <section><h2>Para qué sirve la cuenta</h2><ul class="lista"><li>Pagar en línea.</li><li>Ver el estado de tus pedidos.</li><li>Consultar el precio de tus cotizaciones y aceptarlas.</li></ul><p>Para pedir por WhatsApp no necesitas cuenta.</p></section></div>`;
     if (params.has('clave')) return `<form data-form="clave"><label class="campo">Nueva contraseña<small>Mínimo 8 caracteres</small><input name="password" type="password" autocomplete="new-password" required minlength="8"></label><div class="acciones"><button class="principal">Guardar contraseña</button></div></form>`;
     const o = ok(await db.from('orders').select('*, order_items(cantidad, items(nombre))').eq('user_id', user.id).order('creado', { ascending: false }));
     const q = ok(await db.from('quotes').select().eq('user_id', user.id).order('creado', { ascending: false }));

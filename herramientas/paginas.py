@@ -1,6 +1,5 @@
 import pathlib,sys,json
 sys.path.insert(0,str(pathlib.Path(__file__).parent))
-from dibujos import heroe
 from secciones import falla,armar,casos
 DOMINIO='https://arca-lovat-six.vercel.app'  # si compras un dominio, cámbialo aquí y vuelve a generar
 DEMOS='<script type="module" src="/demos.js"></script>\n'
@@ -10,6 +9,7 @@ PAL='<svg class="palabra" viewBox="0 0 360 60" role="img" aria-label="ARCA"><pat
 MENU=[('/productos/','Productos'),('/servicios/','Servicios'),('/reparaciones/','Reparaciones'),('/paginas-web/','Páginas web')]
 LLAMA='<section class="llama"><a class="ancho" data-wa="Hola, quiero hacer una consulta."><span>¿Tienes una pregunta? Escríbenos por WhatsApp</span><b>300 781 8744</b></a></section>\n'
 def pag(ruta,titulo,desc,cuerpo,datos='',index=True,extra=''):
+    tarjeta=f'compartir-{ruta.strip("/")}' if ruta in dict(MENU) else 'compartir'
     act=lambda h:' aria-current="page"' if h==ruta else ''
     menu=''.join(f'<a href="{h}"{act(h)}>{t}</a>' for h,t in MENU)
     robots='' if index else '<meta name="robots" content="noindex">\n'
@@ -18,10 +18,10 @@ def pag(ruta,titulo,desc,cuerpo,datos='',index=True,extra=''):
 <meta property="og:locale" content="es_CO">
 <meta property="og:title" content="{titulo}">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="{DOMINIO}/img/compartir.jpg">
+<meta property="og:image" content="{DOMINIO}/img/{tarjeta}.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ARCA: tecnología por dentro y por fuera">
+<meta property="og:image:alt" content="{dict(MENU).get(ruta,"Tecnología por dentro y por fuera")} | ARCA">
 <meta name="twitter:card" content="summary_large_image">
 '''+('' if ruta=='/producto/' else f'''<link rel="canonical" href="{DOMINIO}{ruta}">
 <meta property="og:url" content="{DOMINIO}{ruta}">
@@ -65,7 +65,9 @@ def pag(ruta,titulo,desc,cuerpo,datos='',index=True,extra=''):
     d=raiz/(ruta.strip('/') if not ruta.endswith('.html') else '')
     d.mkdir(exist_ok=True)
     (d/'index.html' if not ruta.endswith('.html') else raiz/ruta.strip('/')).write_text(html)
-enc=lambda h,p,c='oscuro',i='':f'<div class="titular {c}"><div class="ancho"><div><h1>{h}</h1><p>{p}</p></div>'+(f'<img src="/img/{i}.svg" alt="">' if i else '')+'</div></div>'
+def enc(h,p,c='oscuro',i='',t=''):
+    foto=f'<picture><source media="(max-width:860px)" srcset="/img/{i}-celular.webp" width="1120" height="800"><img src="/img/{i}.webp" alt="" width="2400" height="1000" fetchpriority="high"></picture>' if i else ''
+    return f'<div class="titular {c}{" con-foto" if i else ""}"{f" style=--t:{t}" if t else ""}>{foto}<div class="ancho"><div><h1>{h}</h1><p>{p}</p></div></div></div>'
 COT=lambda tipo,ph:f'''
 <section class="blanca" id="cotizar"><div class="ancho seccion dos">
 <div><h2>Pide tu cotización</h2><p>Mientras más detalles nos des, más preciso será el precio. Pedirla no te compromete a nada.</p><p>Si envías la solicitud con tu cuenta, el precio queda guardado en <a href="/cuenta/">Mi cuenta</a>. Por WhatsApp no necesitas cuenta.</p></div>
@@ -89,7 +91,7 @@ VIVA='''<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/n
   if (!gl || navigator.connection?.saveData || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   gl.getExtension('WEBGL_lose_context')?.loseContext();
   raiz.classList.add('viva');
-  addEventListener('DOMContentLoaded', () => import('/escena.js').catch(e => { console.error(e); raiz.classList.remove('viva'); }));
+  addEventListener('DOMContentLoaded', () => Promise.all([import('/escena.js'), import('/modelo.js')]).catch(e => { console.error(e); raiz.classList.remove('viva'); }));
 })();
 </script>
 '''
@@ -100,17 +102,18 @@ pag('/','ARCA | Productos, reparaciones y páginas web en Colombia','Compra prod
 <div class="dicho"><h1>Tecnología por dentro y por fuera</h1>
 <p>Vendemos productos, reparamos equipos y creamos páginas web y software para negocios en Colombia.</p>
 <div class="acciones"><a class="boton negro" href="/productos/">Ver productos</a><a class="boton" href="#cotizar">Pedir cotización</a></div></div>
-{heroe()}
+<img class="retrato" src="/img/portada.webp" alt="" width="1300" height="1000" loading="lazy">
 </div></article>
-<article class="azul ancho7"><a class="panel" href="/paginas-web/"><div><h2>Páginas web</h2><p>Para mostrar tu negocio, recibir clientes o vender en línea.</p><span class="ir">Cotizar página web</span></div><img src="/img/paginas-web.svg" alt="" width="800" height="650" loading="lazy"></a></article>
-<article class="gris ancho5"><a class="panel" href="/servicios/"><div><h2>Servicios</h2><p>Software a la medida, inteligencia artificial, automatización y sistemas.</p><span class="ir">Ver servicios</span></div><img src="/img/servicios.svg" alt="" width="750" height="480" loading="lazy"></a></article>
-<article class="claro ancho5"><a class="panel" href="/reparaciones/"><div><h2>Reparaciones</h2><p>Cuéntanos qué le pasa a tu equipo y te decimos cuánto cuesta arreglarlo.</p><span class="ir">Cotizar reparación</span></div><img src="/img/reparaciones.svg" alt="" width="560" height="645" loading="lazy"></a></article>
-<article class="oscuro ancho7"><a class="panel" href="/productos/"><div><h2>Productos</h2><p>Precio y disponibilidad a la vista. Paga en línea o haz el pedido por WhatsApp.</p><span class="ir">Ver productos</span></div><img src="/img/productos.svg" alt="" width="740" height="630" loading="lazy"></a></article>
+<article class="azul ancho7"><a class="panel" href="/paginas-web/"><div><h2>Páginas web</h2><p>Para mostrar tu negocio, recibir clientes o vender en línea.</p><span class="ir">Cotizar página web</span></div><img src="/img/paginas-web-celular.webp" alt="" width="1120" height="800" loading="lazy"></a></article>
+<article class="oscuro ancho5"><a class="panel" href="/servicios/"><div><h2>Servicios</h2><p>Software a la medida, inteligencia artificial, automatización y sistemas.</p><span class="ir">Ver servicios</span></div><img src="/img/servicios-celular.webp" alt="" width="1120" height="800" loading="lazy"></a></article>
+<article class="gris ancho5"><a class="panel" href="/reparaciones/"><div><h2>Reparaciones</h2><p>Cuéntanos qué le pasa a tu equipo y te decimos cuánto cuesta arreglarlo.</p><span class="ir">Cotizar reparación</span></div><img src="/img/reparaciones-celular.webp" alt="" width="1120" height="800" loading="lazy"></a></article>
+<article class="amarillo ancho7"><a class="panel" href="/productos/"><div><h2>Productos</h2><p>Precio y disponibilidad a la vista. Paga en línea o haz el pedido por WhatsApp.</p><span class="ir">Ver productos</span></div><img src="/img/productos-celular.webp" alt="" width="1120" height="800" loading="lazy"></a></article>
 </section>
 <section class="ancho seccion" data-destacados hidden></section>
-<section class="oscuro" id="cotizar"><div class="ancho seccion">
-<h2 class="grande">Primero el precio. Después empezamos.</h2>
-<ol class="etapas">
+<section class="proceso" id="cotizar">
+<picture><source media="(max-width:860px)" srcset="/img/placa-celular.webp" width="1120" height="800"><img src="/img/placa.webp" alt="" width="2400" height="1000" loading="lazy"></picture>
+<div class="ancho"><h2 class="grande">Primero el precio. Después empezamos.</h2>
+<ol class="ruta">
 <li><h3>Nos cuentas qué necesitas</h3><p>Llenas un formulario corto o nos escribes por WhatsApp.</p></li>
 <li><h3>Revisamos y te damos el precio</h3><p>Si usaste tu cuenta, lo ves en Mi cuenta. Si no, te respondemos por WhatsApp.</p></li>
 <li><h3>Tú decides</h3><p>Empezamos cuando aceptas el precio.</p></li>
@@ -125,10 +128,10 @@ pag('/','ARCA | Productos, reparaciones y páginas web en Colombia','Compra prod
 <details><summary>¿Los precios están en pesos?</summary><p>Sí, todos están en pesos colombianos. Cuando dice “Desde”, el valor final depende de lo que necesites.</p></details>
 </div></div></section>''','data-pagina="inicio"',extra=org+VIVA)
 FIL='''<div class="ancho" style="padding-block:3.5rem 4.5rem"><div data-lista="{t}"><p class="nota">Cargando…</p></div></div>'''
-pag('/productos/','Productos con precio y disponibilidad | ARCA','Mira los productos de ARCA con precio en pesos y unidades disponibles. Paga en línea con Wompi o haz tu pedido por WhatsApp.',enc('Productos','Agrega lo que necesites al carrito. Puedes pagar en línea o enviarnos el pedido por WhatsApp.','oscuro','productos')+FIL.format(t='producto'),'data-pagina="lista"')
-pag('/servicios/','Software a la medida, IA y automatización | ARCA','Software a la medida, inteligencia artificial, automatización y sistemas para negocios en Colombia. Contrata en línea o cuéntanos tu caso.',enc('Software, inteligencia artificial y automatización','Desarrollamos herramientas para que tu negocio dedique menos tiempo a tareas repetidas.','gris','servicios')+casos()+FIL.format(t='servicio')+'''
+pag('/productos/','Productos con precio y disponibilidad | ARCA','Mira los productos de ARCA con precio en pesos y unidades disponibles. Paga en línea con Wompi o haz tu pedido por WhatsApp.',enc('Productos','Agrega lo que necesites al carrito. Puedes pagar en línea o enviarnos el pedido por WhatsApp.','amarillo','productos')+FIL.format(t='producto'),'data-pagina="lista"')
+pag('/servicios/','Software a la medida, IA y automatización | ARCA','Software a la medida, inteligencia artificial, automatización y sistemas para negocios en Colombia. Contrata en línea o cuéntanos tu caso.',enc('Software, inteligencia artificial y automatización','Desarrollamos herramientas para que tu negocio dedique menos tiempo a tareas repetidas.','oscuro','servicios','min(3.35vw,3.8rem)')+casos()+FIL.format(t='servicio')+'''
 <section class="oscuro"><div class="ancho seccion dos"><h2 class="grande">¿No sabes cuál necesitas?</h2><div><p>Cuéntanos qué tarea te quita más tiempo. La revisamos contigo y te decimos qué se puede hacer y cuánto cuesta.</p><p><a class="boton principal" data-wa="Hola, quiero hablar sobre un servicio para mi negocio. La tarea que más tiempo me quita es: ">Contar mi caso por WhatsApp</a></p></div></div></section>''','data-pagina="lista"',extra=DEMOS+servicio('/servicios/','Software, inteligencia artificial y automatización','Software a la medida, inteligencia artificial, automatización y sistemas para negocios.'))
-pag('/reparaciones/','Reparación de equipos: pide tu cotización | ARCA','Cuéntanos qué equipo tienes y qué le pasa. Te damos el precio de la reparación antes de empezar. Cotiza en línea o por WhatsApp.',enc('Reparación de equipos','Describe la falla y te damos un precio. No empezamos hasta que lo aceptes.','claro','reparaciones')+falla()+FIL.format(t='reparacion')+'''
+pag('/reparaciones/','Reparación de equipos: pide tu cotización | ARCA','Cuéntanos qué equipo tienes y qué le pasa. Te damos el precio de la reparación antes de empezar. Cotiza en línea o por WhatsApp.',enc('Reparación de equipos','Describe la falla y te damos un precio. No empezamos hasta que lo aceptes.','gris','reparaciones')+falla()+FIL.format(t='reparacion')+'''
 <section class="ancho seccion dos"><div><h2>Qué contarnos sobre la falla</h2><p>Con estos datos podemos responderte sin tantas preguntas de ida y vuelta.</p></div>
 <ul class="lista"><li>Qué equipo es, con marca y modelo si los sabes.</li><li>Qué le pasa y desde cuándo.</li><li>Si se cayó, se mojó o alguien ya intentó arreglarlo.</li><li>Si guarda información que no quieres perder.</li></ul></section>'''+COT('reparacion','Ejemplo: no enciende desde ayer. Antes se apagaba solo.'),'data-pagina="lista"',extra=DEMOS+servicio('/reparaciones/','Reparación de equipos','Reparación de equipos con cotización antes de empezar.'))
 pag('/paginas-web/','Diseño de páginas web para negocios en Colombia | ARCA','Páginas web para presentar tu negocio, recibir clientes por WhatsApp o vender en línea con pagos en pesos. Pide tu cotización.',enc('Páginas web para tu negocio','Que tus clientes te encuentren, entiendan qué ofreces y sepan cómo comprarte.','azul','paginas-web')+armar()+FIL.format(t='web')+COT('web','Ejemplo: tengo una panadería y quiero mostrar el menú y recibir pedidos por WhatsApp.'),'data-pagina="lista"',extra=DEMOS+servicio('/paginas-web/','Diseño de páginas web','Páginas de presentación, catálogos con pedidos por WhatsApp y tiendas con pagos en línea.'))

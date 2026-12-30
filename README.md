@@ -15,7 +15,9 @@ Recarga y aparecerá "Administrar".
 
 ## Archivos
 - Cada carpeta es una página con su propia dirección: `productos/`, `servicios/`, `reparaciones/`, `paginas-web/`, `producto/` (detalle), `carrito/`, `cuenta/` y `admin/`.
-- `escena.js` es el portátil 3D del inicio (usa three.js 0.188 desde jsDelivr). La lista `TOMAS` define cámara, apertura y color de cada capítulo. Si el navegador no tiene WebGL o la persona pidió menos movimiento, se muestra la versión ilustrada.
+- `escena.js` es el portátil 3D del inicio (usa three.js 0.188 desde jsDelivr). La lista `TOMAS` define cámara, apertura y color de cada capítulo. Si el navegador no tiene WebGL o la persona pidió menos movimiento, se muestran las fotos.
+- `modelo.js` es el modelo 3D del portátil y de las cajas. Lo usan `escena.js` y el estudio de fotos.
+- `herramientas/estudio.*` genera las fotos de `img/` a partir de ese modelo. Ejecuta `node herramientas/estudio.mjs` y abre en Chrome, por ejemplo, `http://localhost:5503/herramientas/estudio.html?foto=web&w=2400&h=1000&n=120&guardar=paginas-web`. La lista de fotos y sus medidas está al principio de `estudio.js`. Necesita WebGPU e internet.
 - `estilos.css` tiene el diseño y `app.js` el catálogo, el carrito, la cuenta y la administración.
 - `demos.js` mueve las herramientas de las páginas internas: el diagnóstico de `reparaciones/`, la vista previa de `paginas-web/` y los ejemplos de `servicios/`.
 - `herramientas/` genera todos los `index.html`, `404.html`, `robots.txt`, `sitemap.xml` y `vercel.json`. No edites esos archivos a mano: cambia `herramientas/paginas.py` o `herramientas/secciones.py` y ejecuta
