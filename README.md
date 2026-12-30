@@ -2,9 +2,9 @@
 
 ## 1. Supabase
 1. Crea un proyecto en supabase.com.
-2. SQL Editor: pega y ejecuta `supabase/schema.sql` (una sola vez).
-3. En los ajustes de API copia la URL y la clave anon/publishable a `config.js`, junto con tu WhatsApp y redes.
-4. Authentication > URL Configuration: pon la dirección de tu página como Site URL.
+2. SQL Editor: pega y ejecuta `supabase/schema.sql` y después `supabase/migrations/20261229_reservar_inventario.sql` (una sola vez cada uno). Si la tienda ya existía, ejecuta solo el segundo.
+3. En los ajustes de API copia la URL y la clave anon/publishable a `config.js`, junto con tu WhatsApp (con el 57 y sin espacios).
+4. Authentication > URL Configuration: pon la dirección de tu página como Site URL y agrega `https://TU_DOMINIO/cuenta/` en Redirect URLs.
 
 ## 2. Hazte admin
 Crea tu cuenta en la página y ejecuta en SQL Editor:
@@ -12,6 +12,12 @@ Crea tu cuenta en la página y ejecuta en SQL Editor:
     update profiles set role = 'admin' where nombre = 'TU_CORREO';
 
 Recarga y aparecerá "Administrar".
+
+## Archivos
+- Cada carpeta es una página con su propia dirección: `productos/`, `servicios/`, `reparaciones/`, `paginas-web/`, `producto/` (detalle), `carrito/`, `cuenta/` y `admin/`.
+- `escena.js` es el portátil 3D del inicio (usa three.js 0.188 desde jsDelivr). La lista `TOMAS` define cámara, apertura y color de cada capítulo. Si el navegador no tiene WebGL o la persona pidió menos movimiento, se muestra la versión ilustrada.
+- `estilos.css` tiene el diseño y `app.js` el catálogo, el carrito, la cuenta y la administración.
+- El menú y el pie se repiten en cada `index.html` y en `404.html`: si cambias uno, cámbialo en todos.
 
 ## 3. Probar en tu computador
     python -m http.server 5500
